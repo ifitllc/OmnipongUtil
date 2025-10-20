@@ -1,0 +1,118 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:OmnipongUtil.ViewModels"
+             x:Class="OmnipongUtil.MainPage"
+             x:DataType="viewmodels:MainViewModel"
+             Title="Omnipong Scraper">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="20" RowSpacing="15">
+        
+        <!-- Header Section -->
+        <Frame Grid.Row="0" 
+               BorderColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+               CornerRadius="8"
+               Padding="15">
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Omnipong Tournament Scraper" 
+                       FontSize="24" 
+                       FontAttributes="Bold"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"/>
+                
+                <Label Text="Enter tournament name and scrape player data from Omnipong"
+                       FontSize="12"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}"/>
+                
+                <Label Text="Tournament Name:" 
+                       Margin="0,10,0,0"/>
+                <Entry Text="{Binding TournamentName}" 
+                       Placeholder="e.g., January 2025"
+                       ClearButtonVisibility="WhileEditing"
+                       IsEnabled="{Binding IsScraping, Converter={StaticResource InvertedBoolConverter}}"/>
+                
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,10,0,0">
+                    <Button Grid.Column="0"
+                            Text="Scrape Data" 
+                            Command="{Binding StartScrapeCommand}"
+                            IsEnabled="{Binding IsScraping, Converter={StaticResource InvertedBoolConverter}}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                            TextColor="White"
+                            FontAttributes="Bold"/>
+                    
+                    <Button Grid.Column="1"
+                            Text="Export to Stadium" 
+                            Command="{Binding ExportDataCommand}"
+                            IsEnabled="{Binding CanExport}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource Secondary}, Dark={StaticResource SecondaryDark}}"
+                            TextColor="White"
+                            FontAttributes="Bold"/>
+                </Grid>
+            </VerticalStackLayout>
+        </Frame>
+
+        <!-- Settings Button -->
+        <Button Grid.Row="1"
+                Text="⚙ Settings"
+                Command="{Binding NavigateToSettingsCommand}"
+                BackgroundColor="Transparent"
+                BorderColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                BorderWidth="2"
+                TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                CornerRadius="8"/>
+
+        <!-- Log Section -->
+        <Frame Grid.Row="2" 
+               BorderColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+               CornerRadius="8"
+               Padding="0">
+            <Grid RowDefinitions="Auto,*">
+                <Label Grid.Row="0"
+                       Text="Activity Log" 
+                       FontSize="18" 
+                       FontAttributes="Bold"
+                       Padding="15,15,15,10"
+                       TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"/>
+                
+                <ScrollView x:Name="LogScrollView" 
+                           Grid.Row="1" 
+                           Padding="15,0,15,15"
+                           VerticalScrollBarVisibility="Always">
+                    <CollectionView ItemsSource="{Binding LogMessages}"
+                                   SelectionMode="None">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Label Text="{Binding .}" 
+                                       FontSize="12"
+                                       FontFamily="Courier New"
+                                       LineBreakMode="WordWrap"
+                                       Margin="0,1"
+                                       TextColor="{AppThemeBinding Light=Black, Dark=White}"/>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </ScrollView>
+            </Grid>
+        </Frame>
+
+        <!-- Loading Overlay -->
+        <Grid Grid.RowSpan="3" 
+              IsVisible="{Binding IsScraping}"
+              BackgroundColor="#80000000">
+            <VerticalStackLayout HorizontalOptions="Center" 
+                                VerticalOptions="Center"
+                                Spacing="20">
+                <ActivityIndicator IsRunning="{Binding IsScraping}"
+                                  Color="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                                  WidthRequest="60"
+                                  HeightRequest="60"/>
+                <Label Text="Scraping in progress..."
+                       TextColor="White"
+                       FontSize="18"
+                       FontAttributes="Bold"/>
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+
+</ContentPage>
